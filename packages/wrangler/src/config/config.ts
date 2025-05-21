@@ -25,7 +25,13 @@ import type { CamelCaseKey } from "yargs";
 export type Config = ComputedFields &
 	ConfigFields<DevConfig> &
 	PagesConfigFields &
-	Environment;
+	Environment &
+  SecretFields;
+
+/** Secret variables are only provided to wrangler versions upload command and not specified anywhere else. **/
+export interface SecretFields {
+  secret_vars: Record<string, string> | undefined;
+}
 
 export type RawConfig = Partial<ConfigFields<RawDevConfig>> &
 	PagesConfigFields &
@@ -258,6 +264,7 @@ export type OnlyCamelCase<T = Record<string, never>> = {
 };
 
 export const defaultWranglerConfig: Config = {
+  secret_vars: {}, // TODO
 	/* COMPUTED_FIELDS */
 	configPath: undefined,
 	userConfigPath: undefined,

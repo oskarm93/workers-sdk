@@ -77,6 +77,13 @@ export interface CfVars {
 }
 
 /**
+ * A map of secret variable names to values.
+ */
+export interface CfSecretVars {
+	[key: string]: string;
+}
+
+/**
  * A KV namespace.
  */
 export interface CfKvNamespace {
@@ -352,6 +359,7 @@ export interface CfWorkerInit {
 	 */
 	bindings: {
 		vars: CfVars | undefined;
+    secret_vars: CfSecretVars | undefined;
 		kv_namespaces: CfKvNamespace[] | undefined;
 		send_email: CfSendEmailBindings[] | undefined;
 		wasm_modules: CfWasmModuleBindings | undefined;

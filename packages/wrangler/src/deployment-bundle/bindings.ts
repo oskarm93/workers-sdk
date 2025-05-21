@@ -36,6 +36,7 @@ export function getBindings(
 		kv_namespaces: config?.kv_namespaces,
 		send_email: options?.pages ? undefined : config?.send_email,
 		vars: config?.vars,
+    secret_vars: config?.secret_vars,
 		wasm_modules: options?.pages ? undefined : config?.wasm_modules,
 		browser: config?.browser,
 		ai: config?.ai,
