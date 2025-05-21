@@ -61,6 +61,7 @@ import type { Entry } from "../deployment-bundle/entry";
 import type { CfPlacement, CfWorkerInit } from "../deployment-bundle/worker";
 import type { RetrieveSourceMapFunction } from "../sourcemap";
 import type { FormData } from "undici";
+import { parseSecretsFromFile } from "../secret";
 
 type Props = {
 	config: Config;
@@ -76,6 +77,7 @@ type Props = {
 	vars: Record<string, string> | undefined;
 	defines: Record<string, string> | undefined;
 	alias: Record<string, string> | undefined;
+  secret_vars: Record<string, string> | undefined;
 	jsxFactory: string | undefined;
 	jsxFragment: string | undefined;
 	tsconfig: string | undefined;
@@ -196,6 +198,10 @@ export const versionsUploadCommand = createCommand({
 			requiresArg: true,
 			array: true,
 		},
+		"secrets-file": {
+			describe: `The file of key-value pairs to upload, as JSON in form {"key": value, ...} or .dev.vars file in the form KEY=VALUE. It will replace all secret_text bindings.`,
+			type: "string",
+		},
 		"jsx-factory": {
 			describe: "The function that is called for each JSX element",
 			type: "string",
@@ -302,6 +308,7 @@ export const versionsUploadCommand = createCommand({
 		const cliVars = collectKeyValues(args.var);
 		const cliDefines = collectKeyValues(args.define);
 		const cliAlias = collectKeyValues(args.alias);
+    const cliSecrets = parseSecretsFromFile(args.secretsFile);
 
 		const accountId = args.dryRun ? undefined : await requireAuth(config);
 		let name = getScriptName(args, config);
@@ -343,6 +350,7 @@ export const versionsUploadCommand = createCommand({
 			vars: cliVars,
 			defines: cliDefines,
 			alias: cliAlias,
+      secret_vars: cliSecrets,
 			jsxFactory: args.jsxFactory,
 			jsxFragment: args.jsxFragment,
 			tsconfig: args.tsconfig,
@@ -633,6 +641,7 @@ See https://developers.cloudflare.com/workers/platform/compatibility-dates for m
 		const bindings = getBindings({
 			...config,
 			vars: { ...config.vars, ...props.vars },
+      secret_vars: { ...config.secret_vars, ...props.secret_vars },
 		});
 
 		// The upload API only accepts an empty string or no specified placement for the "off" mode.

@@ -101,6 +101,12 @@ export function convertCfWorkerInitBindingsToBindings(
 				}
 				break;
 			}
+			case "secret_vars": {
+				for (const [key, value] of Object.entries(info)) {
+					output[key] = { type: "secret_text", value };
+				}
+				break;
+			}
 			case "kv_namespaces": {
 				for (const { binding, ...x } of info) {
 					output[binding] = { type: "kv_namespace", ...x };
@@ -270,6 +276,7 @@ export async function convertBindingsToCfWorkerInitBindings(
 }> {
 	const bindings: CfWorkerInit["bindings"] = {
 		vars: undefined,
+    secret_vars: undefined,
 		kv_namespaces: undefined,
 		send_email: undefined,
 		wasm_modules: undefined,

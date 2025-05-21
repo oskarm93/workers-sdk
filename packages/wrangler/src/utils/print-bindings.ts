@@ -27,6 +27,7 @@ export const friendlyBindingNames: Record<
 	version_metadata: "Worker Version Metadata",
 	unsafe: "Unsafe Metadata",
 	vars: "Vars",
+  secret_vars: "Secret Vars",
 	wasm_modules: "Wasm Modules",
 	dispatch_namespaces: "Dispatch Namespaces",
 	mtls_certificates: "mTLS Certificates",
@@ -92,6 +93,7 @@ export function printBindings(
 		version_metadata,
 		unsafe,
 		vars,
+    secret_vars,
 		wasm_modules,
 		dispatch_namespaces,
 		mtls_certificates,
@@ -486,6 +488,16 @@ export function printBindings(
 					value: parsedValue,
 				};
 			}),
+		});
+	}
+
+	if (secret_vars !== undefined && Object.keys(secret_vars).length > 0) {
+		output.push({
+			name: friendlyBindingNames.secret_vars,
+			entries: Object.entries(secret_vars).map(([key, _]) => ({
+        key,
+        value: "(hidden)",
+      })),
 		});
 	}
 

@@ -270,6 +270,7 @@ export function normalizeAndValidateConfig(
 		legacy_env: isLegacyEnv,
 		send_metrics: rawConfig.send_metrics,
 		keep_vars: rawConfig.keep_vars,
+    secret_vars: {}, // TODO: Just to satisfy compiler
 		...activeEnv,
 		dev: normalizeAndValidateDev(diagnostics, rawConfig.dev ?? {}, args),
 		site: normalizeAndValidateSite(

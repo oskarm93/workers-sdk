@@ -1006,6 +1006,7 @@ export function getBindings(
 			...getVarsForDev(configParam, env),
 			...args.vars,
 		},
+    secret_vars: {},
 		durable_objects: {
 			bindings: mergedDOBindings,
 		},

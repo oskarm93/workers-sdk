@@ -260,6 +260,10 @@ export function createWorkerUploadForm(worker: CfWorkerInit): FormData {
 		}
 	});
 
+	Object.entries(bindings.secret_vars || {})?.forEach(([key, value]) => {
+		metadataBindings.push({ name: key, type: "secret_text", text: value });
+	});
+
 	bindings.kv_namespaces?.forEach(({ id, binding, raw }) => {
 		if (id === undefined) {
 			throw new UserError(`${binding} bindings must have an "id" field`);

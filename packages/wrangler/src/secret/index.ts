@@ -81,6 +81,7 @@ async function createDraftWorker({
 					kv_namespaces: [],
 					send_email: [],
 					vars: {},
+          secret_vars: {},
 					durable_objects: { bindings: [] },
 					workflows: [],
 					queues: [],
@@ -542,27 +543,10 @@ export function validateFileSecrets(
 }
 
 export async function parseBulkInputToObject(input?: string) {
-	let content: Record<string, string>;
 	if (input) {
-		const jsonFilePath = path.resolve(input);
-		try {
-			const fileContent = readFileSync(jsonFilePath);
-			try {
-				content = parseJSON(fileContent) as Record<string, string>;
-			} catch (e) {
-				content = dotenvParse(fileContent);
-				// dotenvParse does not error unless fileContent is undefined, no keys === error
-				if (Object.keys(content).length === 0) {
-					throw e;
-				}
-			}
-		} catch (e) {
-			throw new FatalError(
-				`The contents of "${input}" is not valid JSON: "${e}"`
-			);
-		}
-		validateFileSecrets(content, input);
+		return parseSecretsFromFile(input);
 	} else {
+	  let content: Record<string, string>;
 		try {
 			const rl = readline.createInterface({ input: process.stdin });
 			let pipedInput = "";
@@ -581,6 +565,32 @@ export async function parseBulkInputToObject(input?: string) {
 		} catch {
 			return;
 		}
+	  return content;
 	}
+}
+
+export function parseSecretsFromFile(filePath?: string): Record<string, string> {
+  let content: Record<string, string> = {};
+  if(!filePath) {
+    return content;
+  }
+	const jsonFilePath = path.resolve(filePath);
+  try {
+    const fileContent = readFileSync(jsonFilePath);
+    try {
+      content = parseJSON(fileContent) as Record<string, string>;
+    } catch (e) {
+      content = dotenvParse(fileContent);
+      // dotenvParse does not error unless fileContent is undefined, no keys === error
+      if (Object.keys(content).length === 0) {
+        throw e;
+      }
+    }
+  } catch (e) {
+    throw new FatalError(
+      `The contents of "${filePath}" is not valid JSON: "${e}"`
+    );
+  }
+  validateFileSecrets(content, filePath);
 	return content;
 }
